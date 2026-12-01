@@ -26,7 +26,7 @@ All data for one session MUST be written under a single session directory:
 |---|---|
 | `<Root>` | Rig-local data root, configured on `LogController` (`Path`). |
 | `sub-<Subject>` | Subject identifier (`SubjectId`). |
-| `ses-<Session>` | Session identifier (`SessionId`) plus the session start time. `<DateTime>` is UTC, ISO 8601 basic form with `:` replaced by `-`, seconds resolution (for example `2026-09-10T13-27-15`). |
+| `ses-<Session>` | Session identifier (`SessionId`). |
 | `<Device>` | One directory per logged device or data stream. The name is the logger's `Name` property, up to the first underscore. |
 | `<Channel>`              | Optional part of the filename. When included this is an integer specifying the channel or register of a device stream from a multi-channel device. | 
 | `<SessionDateTime>` | The unified session time (i.e. when the session was started). `DateTime` format is modified ISO 8601 with `:` removed in the time portion and a 4-digit UTC offset after the time: `YYYY-MM-DDTHHMMSS+OOOO` |
@@ -57,10 +57,10 @@ Rules:
 Examples:
 
 ```
-sub-Algernon/ses-ABC_2F/Behavior/Behavior_2026-09-10T13-00-00+0000.bin
-sub-Algernon/ses-ABC_2F/Behavior/Behavior_32_2026-09-10T13-00-00+0000.bin
-sub-Algernon/ses-ABC_2F/Camera0/Camera0_2026-09-10T13-00-00+0000_000.csv
-sub-Algernon/ses-ABC_2F/Camera0/Camera0_2026-09-10T13-00-00+0000_001.csv
+sub-Algernon/ses-ABC_2F/Behavior/Behavior_2026-09-10T130000+0000.bin
+sub-Algernon/ses-ABC_2F/Behavior/Behavior_32_2026-09-10T130000+0000.bin
+sub-Algernon/ses-ABC_2F/Camera0/Camera0_2026-09-10T130000+0000_000.csv
+sub-Algernon/ses-ABC_2F/Camera0/Camera0_2026-09-10T130000+0000_001.csv
 ```
 
 ## 3. Chunking (GroupByTime)
@@ -96,7 +96,7 @@ For a standard OpenRigs experiment there are usually three settings files, one p
 These settings files SHOULD be saved in the same format as described above, and generally will not require chunking. The `<Device>` should also be named after the settings type, e.g.:
 
 ```
-sub-Algernon/ses-ABC_2F/TaskLogic/TaskLogic_2026-09-10T13-00-00+0000.json
+sub-Algernon/ses-ABC_2F/TaskLogic/TaskLogic_2026-09-10T130000+0000.json
 ```
 
 Each settings file SHOULD be self-describing enough that a reader can tell which of the three it is.
