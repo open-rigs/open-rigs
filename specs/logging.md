@@ -52,15 +52,16 @@ Multi-channel devices, where a single device produces several independent stream
 Rules:
 
 - `<Channel>` MUST only be present for genuinely multi-channel devices. Single-stream devices MUST NOT emit a placeholder channel such as `0`.
-- `<ChunkID>` MUST be the start of the chunk the file covers (section 3), and increase monotonically with each new chunk to allow proper ordering.
+- `<ChunkID>` MUST be the start of the chunk index the file covers (section 3), and increase monotonically with each new chunk to allow proper ordering.
+- `<ChunkID>` does not use leading zeros. The indices start at `0` and digit positions increase with chunks (e.g. `0`, `1` ... `10`, `11` ... `100`, `101`).
 
 Examples:
 
 ```
 sub-Algernon/ses-ABC_2F/Behavior/Behavior_2026-09-10T130000+0000.bin
 sub-Algernon/ses-ABC_2F/Behavior/Behavior_32_2026-09-10T130000+0000.bin
-sub-Algernon/ses-ABC_2F/Camera0/Camera0_2026-09-10T130000+0000_000.csv
-sub-Algernon/ses-ABC_2F/Camera0/Camera0_2026-09-10T130000+0000_001.csv
+sub-Algernon/ses-ABC_2F/Camera0/Camera0_2026-09-10T130000+0000_0.csv
+sub-Algernon/ses-ABC_2F/Camera0/Camera0_2026-09-10T130000+0000_1.csv
 ```
 
 ## 3. Chunking (GroupByTime)
