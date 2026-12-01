@@ -29,7 +29,7 @@ All data for one session MUST be written under a single session directory:
 | `ses-<Session>` | Session identifier (`SessionId`). |
 | `<Device>` | One directory per logged device or data stream. The name is the logger's `Name` property, up to the first underscore. |
 | `<Channel>`              | Optional part of the filename. When included this is an integer specifying the channel or register of a device stream from a multi-channel device. | 
-| `<SessionDateTime>` | The unified session time (i.e. when the session was started). `DateTime` format is modified ISO 8601 with `:` removed in the time portion and a 4-digit UTC offset after the time: `YYYY-MM-DDTHHMMSS+OOOO` |
+| `<SessionDateTime>` | The unified session time (i.e. when the session was started). `DateTime` format is modified ISO 8601 with `:` removed in the time portion. Local time with 4-digit UTC offset: `YYYY-MM-DDTHHMMSS+OOOO` |
 | `<ChunkID>`              | Optional part of the filename. When included this is a counter that increments with each chunked portion of data. It is intended to allow monotonic ordering of individual data chunks from a device. | 
 | `<extension>`              | File type of the data, e.g. `.bin` or `.csv`.| 
 
@@ -64,6 +64,13 @@ sub-Algernon/ses-ABC_2F/Camera0/Camera0_2026-09-10T130000+0000_0.csv
 sub-Algernon/ses-ABC_2F/Camera0/Camera0_2026-09-10T130000+0000_1.csv
 ```
 
+### Session IDs
+
+`<Session>` is intentionally left undefined here. Its purpose is to allow datasets to be organised and / or grouped flexibly according to an individual user's requirements. Some examples:
+
+- Internal lab ID method that includes an ID for rig and experimenter: `NGR2_AE` to allow quick dataset searching by either of these parameters.
+- An experiment is run over 2 rigs, e.g. ephys PC and stimulus PC, and we want to link the datasets logged by each PC. Each workflow run can use the same session ID to identify the separate folders as part of the same experiment.
+
 ## 3. Chunking (GroupByTime)
 
 Loggers MAY optionally split their outputs into chunks using `GroupByTime` The default chunk size is one hour. A new file is opened for each chunk and named with an integer ID (section 2). Chunk boundaries are defined based one the chunk size and the timestamp of data passed through the logger. E.g. if chunk size is set to 1 hour, chunk start times will be aligned to the beginning of each hour, with the hour mark being determined from the data timestamp (rather than the session `DateTime`, for example).
@@ -80,7 +87,7 @@ Every logged record MUST carry a timestamp column named `Seconds`, in seconds on
 
 ## 5. Device metadata (YAML)
 
-For every multi-channel device (section 2), Harp or otherwise, the logger MUST save the device schema as a YAML file in the device directory, named `<Device>/<Device>.yml`. The schema MUST describe every channel that appears in the `<Channel>` position of that device's file names. For Harp devices this is the device's `device.yml`, which gives the register map needed to decode files of the form `<Device>_<Register>_<SessionDateTime>.bin` files.
+For every multi-channel device (section 2), Harp or otherwise, the logger MUST save the device schema as a YAML file in the device directory, named `<Device>/<Device>.yml`. The schema MUST describe every channel that appears in the `<Channel>` position of that device's file names. For Harp devices this is the device's `device.yml`, which gives the register map needed to decode files of the form `<Device>_<Register>_<SessionDateTime>_[<ChunkID>].bin` files.
 
 ## 6. Session settings (JSON)
 
