@@ -16,7 +16,7 @@
       </Expression>
       <Expression xsi:type="Combinator">
         <Combinator xsi:type="p1:GroupByTime">
-          <p1:ChunkSize>1</p1:ChunkSize>
+          <p1:ChunkSize>0.5</p1:ChunkSize>
         </Combinator>
       </Expression>
       <Expression xsi:type="ExternalizedMapping">
@@ -61,7 +61,7 @@
               <Property Name="Selector" />
             </Expression>
             <Expression xsi:type="io:CsvWriter">
-              <io:FileName>C:\temp_data\sub-Algernon\ses-001_2026-12-02T171922+0000\Data\Data_2026-12-02T171922+0000_0.csv</io:FileName>
+              <io:FileName>C:\temp_data\sub-Algernon\ses-001_2026-12-02T175034+0000\Data\Data_2026-12-02T175034+0000_0.csv</io:FileName>
               <io:Append>true</io:Append>
               <io:Overwrite>false</io:Overwrite>
               <io:Suffix>None</io:Suffix>
