@@ -2,7 +2,6 @@
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
-using System.Text.RegularExpressions;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using OpenCV.Net;
 using Capture = OpenCV.Net.Capture;
@@ -102,7 +101,8 @@ namespace OpenRigs.Logging.Tests
                 Path.ChangeExtension(logFiles.Metadata, null),
                 $"Expected the video and metadata logs to share a folder and base name.{result.Describe()}");
 
-            var segments = AssertSessionFolders(logFiles.Video, result);
+            var segments = AssertSessionFolders(
+                logFiles.Video, result, sessionDateTimeInFolder: true, out var folderSessionDateTime);
             Assert.AreEqual(
                 2,
                 segments.Length,
@@ -114,11 +114,23 @@ namespace OpenRigs.Logging.Tests
                 segments[0],
                 $"Expected the log subfolder to be named after LogName.{result.Describe()}");
 
-            StringAssert.Matches(
-                segments[1],
-                new Regex($@"^{Regex.Escape(LogName)}_.+\.avi$"),
-                $"Expected the video file to sit inside the '{LogName}' folder and be prefixed with " +
-                $"it.{result.Describe()}");
+            // Both files are chunked at the default size, and a short run fits in the first chunk.
+            var videoName = AssertLogFileName(logFiles.Video, LogName, "avi", chunked: true, result);
+            var metadataName = AssertLogFileName(logFiles.Metadata, LogName, "csv", chunked: true, result);
+            Assert.AreEqual(
+                0,
+                videoName.ChunkId,
+                $"Expected a single chunk with index 0.{result.Describe()}");
+            Assert.AreEqual(
+                videoName.ChunkId,
+                metadataName.ChunkId,
+                $"Expected the video and metadata logs to carry the same chunk index.{result.Describe()}");
+
+            Assert.AreEqual(
+                folderSessionDateTime,
+                videoName.SessionDateTimeText,
+                $"Expected the session folder and the file name to carry the same session date time." +
+                result.Describe());
         }
 
         /// <summary>

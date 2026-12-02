@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Text.RegularExpressions;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
@@ -60,7 +59,7 @@ namespace OpenRigs.Logging.Tests
             var result = RunWorkflow(LogName, MinimalJson);
             var logFile = GetSingleLogFile("*.json", result);
 
-            var segments = AssertSessionFolders(logFile, result);
+            var segments = AssertSessionFolders(logFile, result, sessionDateTimeInFolder: true, out var folderSessionDateTime);
             Assert.AreEqual(
                 2,
                 segments.Length,
@@ -72,11 +71,13 @@ namespace OpenRigs.Logging.Tests
                 segments[0],
                 $"Expected the log subfolder to be named after Name.{result.Describe()}");
 
-            StringAssert.Matches(
-                segments[1],
-                new Regex($@"^{Regex.Escape(LogName)}_.+\.json$"),
-                $"Expected the JSON file to sit inside the '{LogName}' folder and be prefixed with " +
-                $"it.{result.Describe()}");
+            // Settings are written once per session, so the file name never carries a chunk index.
+            var fileName = AssertLogFileName(logFile, LogName, "json", chunked: false, result);
+            Assert.AreEqual(
+                folderSessionDateTime,
+                fileName.SessionDateTimeText,
+                $"Expected the session folder and the file name to carry the same session date time." +
+                result.Describe());
         }
 
         BonsaiWorkflowResult RunWorkflow(string logName, string json)

@@ -49,7 +49,7 @@
               </Combinator>
             </Expression>
             <Expression xsi:type="MemberSelector">
-              <Selector>Timestamp.UtcDateTime</Selector>
+              <Selector>Timestamp</Selector>
             </Expression>
             <Expression xsi:type="Combinator">
               <Combinator xsi:type="p1:FormatDate" />

@@ -117,7 +117,7 @@
                   </Expression>
                   <Expression xsi:type="Combinator">
                     <Combinator xsi:type="dsp:MatrixWriter">
-                      <dsp:Path>C:\temp_data\sub-DataMouse\ses-001_date-2026-10-03T15-37-01\HarpDevice\HarpDevice_64_1904-01-01T00-01-12.bin</dsp:Path>
+                      <dsp:Path />
                       <dsp:Suffix>None</dsp:Suffix>
                       <dsp:Overwrite>false</dsp:Overwrite>
                       <dsp:Layout>ColumnMajor</dsp:Layout>

@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
-using System.Text.RegularExpressions;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using OpenRigs.Tests;
 
@@ -54,10 +53,15 @@ namespace OpenRigs.Logging.Tests
                     $"simulated device.{result.Describe()}");
             }
 
-            var addresses = logFiles.Select(logFile => GetRegisterAddress(logFile, LogName, result)).ToArray();
+            var fileNames = logFiles.Select(logFile => AssertRegisterLogFileName(logFile, LogName, result)).ToArray();
             CollectionAssert.AllItemsAreUnique(
-                addresses,
+                fileNames.Select(fileName => fileName.Channel.Value).ToArray(),
                 $"Expected one log file per register address.{result.Describe()}");
+
+            Assert.AreEqual(
+                1,
+                fileNames.Select(fileName => fileName.SessionDateTimeText).Distinct().Count(),
+                $"Expected every register log to carry the same session date time.{result.Describe()}");
         }
 
         [DataTestMethod]
@@ -89,17 +93,16 @@ namespace OpenRigs.Logging.Tests
                 $"Found {logFiles.Length} logs: {breakdown}.{result.Describe()}");
         }
 
-        int GetRegisterAddress(string logFile, string logName, BonsaiWorkflowResult result)
+        static LogFileName AssertRegisterLogFileName(string logFile, string logName, BonsaiWorkflowResult result)
         {
-            // Log files are named <LogName>_<address>_<timestamp>, where the timestamp is appended
-            // by the writer rather than being part of the register name.
-            var fileName = Path.GetFileName(logFile);
-            var match = Regex.Match(fileName, $@"^{Regex.Escape(logName)}_(\d+)_");
-            Assert.IsTrue(
-                match.Success,
-                $"Expected the log file name '{fileName}' to match {logName}_<address>_<timestamp>." +
-                result.Describe());
-            return int.Parse(match.Groups[1].Value, CultureInfo.InvariantCulture);
+            // Harp devices are multi-channel: each register is logged to
+            // <LogName>_<address>_<SessionDateTime>_<ChunkID>.bin, chunked at the default size.
+            return AssertLogFileName(logFile, logName, "bin", chunked: true, result, hasChannel: true);
+        }
+
+        static int GetRegisterAddress(string logFile, string logName, BonsaiWorkflowResult result)
+        {
+            return AssertRegisterLogFileName(logFile, logName, result).Channel.Value;
         }
 
         BonsaiWorkflowResult RunWorkflow(string logName, int count)
