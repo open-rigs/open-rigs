@@ -52,14 +52,16 @@ namespace OpenRigs.Logging.Tests
                 $"but found '{logged.ToString(Formatting.None)}'.{result.Describe()}");
         }
 
-        [TestMethod]
-        public void LogDataSchema_MinimalJson_WritesExpectedDirectoryStructure()
+        [DataTestMethod]
+        [DataRow(true, DisplayName = "Session date time appended to session folder")]
+        [DataRow(false, DisplayName = "Session folder named by session ID only")]
+        public void LogDataSchema_MinimalJson_WritesExpectedDirectoryStructure(bool addSessionDateTime)
         {
             const string LogName = "Schema";
-            var result = RunWorkflow(LogName, MinimalJson);
+            var result = RunWorkflow(LogName, MinimalJson, addSessionDateTime);
             var logFile = GetSingleLogFile("*.json", result);
 
-            var segments = AssertSessionFolders(logFile, result, sessionDateTimeInFolder: true, out var folderSessionDateTime);
+            var segments = AssertSessionFolders(logFile, result, addSessionDateTime, out var folderSessionDateTime);
             Assert.AreEqual(
                 2,
                 segments.Length,
@@ -73,20 +75,32 @@ namespace OpenRigs.Logging.Tests
 
             // Settings are written once per session, so the file name never carries a chunk index.
             var fileName = AssertLogFileName(logFile, LogName, "json", chunked: false, result);
-            Assert.AreEqual(
-                folderSessionDateTime,
-                fileName.SessionDateTimeText,
-                $"Expected the session folder and the file name to carry the same session date time." +
-                result.Describe());
+            if (addSessionDateTime)
+            {
+                Assert.AreEqual(
+                    folderSessionDateTime,
+                    fileName.SessionDateTimeText,
+                    $"Expected the session folder and the file name to carry the same session date time." +
+                    result.Describe());
+            }
         }
 
-        BonsaiWorkflowResult RunWorkflow(string logName, string json)
+        BonsaiWorkflowResult RunWorkflow(string logName, string json, bool? addSessionDateTime = null)
         {
-            return RunWorkflow(new Dictionary<string, string>
+            var properties = new Dictionary<string, string>
             {
                 { "Name", logName },
                 { "Json", json }
-            });
+            };
+
+            // Passed explicitly when it matters, so the test does not depend on the default saved
+            // in the test workflow.
+            if (addSessionDateTime.HasValue)
+            {
+                properties.Add("AddSessionDateTime", addSessionDateTime.Value ? "true" : "false");
+            }
+
+            return RunWorkflow(properties);
         }
     }
 }

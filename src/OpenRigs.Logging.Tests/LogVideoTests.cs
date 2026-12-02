@@ -86,12 +86,14 @@ namespace OpenRigs.Logging.Tests
             }
         }
 
-        [TestMethod]
-        public void LogRawVideo_FileCapture_WritesExpectedDirectoryStructure()
+        [DataTestMethod]
+        [DataRow(true, DisplayName = "Session date time appended to session folder")]
+        [DataRow(false, DisplayName = "Session folder named by session ID only")]
+        public void LogRawVideo_FileCapture_WritesExpectedDirectoryStructure(bool addSessionDateTime)
         {
             const string LogName = "TestVideo";
             GenerateSourceVideo(frameCount: 5, width: 160, height: 120);
-            var result = RunWorkflow(LogName);
+            var result = RunWorkflow(LogName, addSessionDateTime);
             var logFiles = GetLogFiles(result);
 
             // The video and its metadata describe the same frames, so they are expected to be
@@ -102,7 +104,7 @@ namespace OpenRigs.Logging.Tests
                 $"Expected the video and metadata logs to share a folder and base name.{result.Describe()}");
 
             var segments = AssertSessionFolders(
-                logFiles.Video, result, sessionDateTimeInFolder: true, out var folderSessionDateTime);
+                logFiles.Video, result, addSessionDateTime, out var folderSessionDateTime);
             Assert.AreEqual(
                 2,
                 segments.Length,
@@ -127,10 +129,18 @@ namespace OpenRigs.Logging.Tests
                 $"Expected the video and metadata logs to carry the same chunk index.{result.Describe()}");
 
             Assert.AreEqual(
-                folderSessionDateTime,
                 videoName.SessionDateTimeText,
-                $"Expected the session folder and the file name to carry the same session date time." +
-                result.Describe());
+                metadataName.SessionDateTimeText,
+                $"Expected the video and metadata logs to carry the same session date time.{result.Describe()}");
+
+            if (addSessionDateTime)
+            {
+                Assert.AreEqual(
+                    folderSessionDateTime,
+                    videoName.SessionDateTimeText,
+                    $"Expected the session folder and the file name to carry the same session date time." +
+                    result.Describe());
+            }
         }
 
         /// <summary>
@@ -208,14 +218,23 @@ namespace OpenRigs.Logging.Tests
             }
         }
 
-        BonsaiWorkflowResult RunWorkflow(string logName)
+        BonsaiWorkflowResult RunWorkflow(string logName, bool? addSessionDateTime = null)
         {
-            return RunWorkflow(new Dictionary<string, string>
+            var properties = new Dictionary<string, string>
             {
                 { "FileName", SourceVideo },
                 { "PlaybackRate", SourceFrameRate.ToString(CultureInfo.InvariantCulture) },
                 { "LogName", logName }
-            });
+            };
+
+            // Passed explicitly when it matters, so the test does not depend on the default saved
+            // in the test workflow.
+            if (addSessionDateTime.HasValue)
+            {
+                properties.Add("AddSessionDateTime", addSessionDateTime.Value ? "true" : "false");
+            }
+
+            return RunWorkflow(properties);
         }
 
         (string Video, string Metadata) GetLogFiles(BonsaiWorkflowResult result)

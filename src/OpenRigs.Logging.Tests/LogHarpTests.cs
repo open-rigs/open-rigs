@@ -13,11 +13,13 @@ namespace OpenRigs.Logging.Tests
     {
         protected override string WorkflowFileName => "LogHarpTest.bonsai";
 
-        [TestMethod]
-        public void LogHarpDevice_SimulatedBehavior_WritesExpectedDirectoryStructure()
+        [DataTestMethod]
+        [DataRow(true, DisplayName = "Session date time appended to session folder")]
+        [DataRow(false, DisplayName = "Session folder named by session ID only")]
+        public void LogHarpDevice_SimulatedBehavior_WritesExpectedDirectoryStructure(bool addSessionDateTime)
         {
             const string LogName = "SimulatedBehavior";
-            var result = RunWorkflow(LogName, count: 3);
+            var result = RunWorkflow(LogName, count: 3, addSessionDateTime);
             var logFiles = FindLogFiles("*.bin", result);
 
             // Every register of the device shares a single folder named after the device.
@@ -31,7 +33,8 @@ namespace OpenRigs.Logging.Tests
                 $"Expected every register log to share one device folder, but found " +
                 $"{deviceFolders.Length}: {string.Join(", ", deviceFolders)}.{result.Describe()}");
 
-            var segments = AssertSessionFolders(deviceFolders[0], result);
+            var segments = AssertSessionFolders(
+                deviceFolders[0], result, addSessionDateTime, out var folderSessionDateTime);
             Assert.AreEqual(
                 1,
                 segments.Length,
@@ -62,6 +65,15 @@ namespace OpenRigs.Logging.Tests
                 1,
                 fileNames.Select(fileName => fileName.SessionDateTimeText).Distinct().Count(),
                 $"Expected every register log to carry the same session date time.{result.Describe()}");
+
+            if (addSessionDateTime)
+            {
+                Assert.AreEqual(
+                    folderSessionDateTime,
+                    fileNames[0].SessionDateTimeText,
+                    $"Expected the session folder and the file names to carry the same session date time." +
+                    result.Describe());
+            }
         }
 
         [DataTestMethod]
@@ -105,14 +117,23 @@ namespace OpenRigs.Logging.Tests
             return AssertRegisterLogFileName(logFile, logName, result).Channel.Value;
         }
 
-        BonsaiWorkflowResult RunWorkflow(string logName, int count)
+        BonsaiWorkflowResult RunWorkflow(string logName, int count, bool? addSessionDateTime = null)
         {
-            return RunWorkflow(new Dictionary<string, string>
+            var properties = new Dictionary<string, string>
             {
                 // The workflow should externalize LogHarpDevice's LogName under this display name.
                 { "HarpLogName", logName },
                 { "Count", count.ToString(CultureInfo.InvariantCulture) }
-            });
+            };
+
+            // Passed explicitly when it matters, so the test does not depend on the default saved
+            // in the test workflow.
+            if (addSessionDateTime.HasValue)
+            {
+                properties.Add("AddSessionDateTime", addSessionDateTime.Value ? "true" : "false");
+            }
+
+            return RunWorkflow(properties);
         }
     }
 }
