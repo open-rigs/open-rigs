@@ -61,7 +61,7 @@
               <Property Name="Selector" />
             </Expression>
             <Expression xsi:type="io:CsvWriter">
-              <io:FileName />
+              <io:FileName>C:\temp_data\sub-Algernon\ses-001_2026-12-02T171922+0000\Data\Data_2026-12-02T171922+0000_0.csv</io:FileName>
               <io:Append>true</io:Append>
               <io:Overwrite>false</io:Overwrite>
               <io:Suffix>None</io:Suffix>
