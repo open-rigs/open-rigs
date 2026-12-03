@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -89,7 +89,7 @@ namespace OpenRigs.Logging.Tests
         {
             var properties = new Dictionary<string, string>
             {
-                { "Name", logName },
+                { "LogName", logName },
                 { "Json", json }
             };
 

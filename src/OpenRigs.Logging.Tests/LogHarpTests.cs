@@ -121,8 +121,7 @@ namespace OpenRigs.Logging.Tests
         {
             var properties = new Dictionary<string, string>
             {
-                // The workflow should externalize LogHarpDevice's LogName under this display name.
-                { "HarpLogName", logName },
+                { "LogName", logName },
                 { "Count", count.ToString(CultureInfo.InvariantCulture) }
             };
 

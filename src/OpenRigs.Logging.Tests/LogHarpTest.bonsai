@@ -45,7 +45,7 @@
       </Expression>
       <Expression xsi:type="Combinator">
         <Combinator xsi:type="DoubleProperty">
-          <Value>0.5</Value>
+          <Value>0.1</Value>
         </Combinator>
       </Expression>
       <Expression xsi:type="scr:ExpressionTransform">
@@ -76,11 +76,12 @@
         </Combinator>
       </Expression>
       <Expression xsi:type="ExternalizedMapping">
-        <Property Name="LogName" DisplayName="HarpLogName" />
+        <Property Name="LogName" DisplayName="LogName" />
+        <Property Name="ChunkSize" />
       </Expression>
       <Expression xsi:type="IncludeWorkflow" Path="OpenRigs.Logging:LogHarpDevice.bonsai">
         <LogName>HarpDevice</LogName>
-        <ChunkSize>1</ChunkSize>
+        <ChunkSize>0.016</ChunkSize>
         <ClosingDuration xsi:nil="true" />
       </Expression>
       <Expression xsi:type="ExternalizedMapping">
@@ -88,7 +89,7 @@
       </Expression>
       <Expression xsi:type="Combinator">
         <Combinator xsi:type="rx:Take">
-          <rx:Count>50</rx:Count>
+          <rx:Count>4000</rx:Count>
         </Combinator>
       </Expression>
       <Expression xsi:type="WorkflowOutput" />
