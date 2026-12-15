@@ -101,7 +101,7 @@ For a standard OpenRigs experiment there are usually three settings files, one p
 | Rig | Hardware configuration of the rig: devices, ports, calibrations. |
 | TaskLogic | Parameters of the task or protocol. |
 
-These settings files SHOULD be saved in the same format as described above, and generally will not require chunking. The `<Device>` should also be named after the settings type, e.g.:
+Generally these files will not require chunking. The `<Device>` should also be named after the settings type, e.g.:
 
 ```
 sub-Algernon/ses-ABC_2F/TaskLogic/TaskLogic_2026-09-10T130000+0000.json
