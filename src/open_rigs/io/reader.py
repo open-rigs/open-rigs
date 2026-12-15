@@ -1,6 +1,6 @@
 """Readers for extracting data from raw files in a open-rigs dataset.
 
-These readers extend `swc.aeon.io.reader` and are used with `swc.aeon.io.api.load`.
+These readers extend `swc.aeon.io.reader` and are used with `open_rigs.io.api.load`.
 """
 
 from pathlib import Path
@@ -9,6 +9,8 @@ import pandas as pd
 from harp.model import Model
 from harp.reader import DeviceReader, RegisterReader
 from swc.aeon.io.reader import Reader
+
+from open_rigs.io.api import parse_file_name
 
 
 def _register_columns(device: Model, name: str) -> list[str]:
@@ -71,7 +73,8 @@ class RawVideo(Reader):
     - height (int): Height of the video frame, in pixels.
     - _frame (int): Frame index in the video file.
     - _path (str): Path to the video file.
-    - _epoch (str): Session directory associated with the video file.
+    - _epoch (str): Session date time of the run that logged the video file, as written in the file
+      name (e.g. `2026-12-15T161056+0000`).
     """
 
     def __init__(self, pattern: str, video_extension: str = "avi"):
@@ -92,6 +95,6 @@ class RawVideo(Reader):
         data = pd.read_csv(path, header=0, names=self._rawcolumns)
         data["_frame"] = data.index
         data["_path"] = str(path.with_suffix(f".{self.video_extension}"))
-        data["_epoch"] = path.parts[-3]
+        data["_epoch"] = parse_file_name(path).session_datetime_text
         data.set_index("time", inplace=True)
         return data

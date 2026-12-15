@@ -76,6 +76,45 @@ namespace OpenRigs.Logging.Tests
             }
         }
 
+        [TestMethod]
+        public void LogHarpDevice_DeviceMetadata_WritesDeviceNamedYmlAlongsideRegisterLogs()
+        {
+            const string LogName = "SimulatedBehavior";
+
+            // Multi-line YAML, so the check also covers line breaks surviving the round trip from the
+            // DeviceMetadata property to the file.
+            const string DeviceMetadata =
+                "device: Behavior\n" +
+                "whoAmI: 1216\n" +
+                "registers:\n" +
+                "  DigitalInputState: 32\n";
+
+            var result = RunWorkflow(LogName, count: 3, deviceMetadata: DeviceMetadata);
+            var logFiles = FindLogFiles("*.bin", result);
+            var deviceFolder = Path.GetDirectoryName(logFiles[0]);
+
+            // Multi-channel devices describe their channels in <Device>/<Device>.yml (spec section 5).
+            var metadataFileName = LogName + ".yml";
+            var metadataFile = Path.Combine(deviceFolder, metadataFileName);
+            Assert.IsTrue(
+                File.Exists(metadataFile),
+                $"Expected LogHarpDevice to write '{metadataFileName}' in the device folder " +
+                $"'{deviceFolder}', next to the register logs.{result.Describe()}");
+
+            var metadataFiles = Directory.GetFiles(LogRoot, "*.yml", SearchOption.AllDirectories);
+            Assert.AreEqual(
+                1,
+                metadataFiles.Length,
+                $"Expected exactly one metadata file under '{LogRoot}', but found " +
+                $"{string.Join(", ", metadataFiles)}.{result.Describe()}");
+
+            Assert.AreEqual(
+                DeviceMetadata,
+                File.ReadAllText(metadataFile),
+                $"Expected '{metadataFileName}' to contain exactly the text of the DeviceMetadata property." +
+                result.Describe());
+        }
+
         [DataTestMethod]
         [DataRow("TestData", 1)]
         [DataRow("SimulatedBehavior", 3)]
@@ -117,7 +156,11 @@ namespace OpenRigs.Logging.Tests
             return AssertRegisterLogFileName(logFile, logName, result).Channel.Value;
         }
 
-        BonsaiWorkflowResult RunWorkflow(string logName, int count, bool? addSessionDateTime = null)
+        BonsaiWorkflowResult RunWorkflow(
+            string logName,
+            int count,
+            bool? addSessionDateTime = null,
+            string deviceMetadata = null)
         {
             var properties = new Dictionary<string, string>
             {
@@ -130,6 +173,11 @@ namespace OpenRigs.Logging.Tests
             if (addSessionDateTime.HasValue)
             {
                 properties.Add("AddSessionDateTime", addSessionDateTime.Value ? "true" : "false");
+            }
+
+            if (deviceMetadata != null)
+            {
+                properties.Add("DeviceMetadata", deviceMetadata);
             }
 
             return RunWorkflow(properties);

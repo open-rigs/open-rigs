@@ -1,1 +1,1 @@
-"""Readers for loading open-rigs datasets with the swc-aeon API."""
+"""Readers and loading functions for open-rigs datasets, built on the swc-aeon API."""

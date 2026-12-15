@@ -108,34 +108,18 @@
             <Expression xsi:type="rx:AsyncSubject">
               <Name>DeviceMetadata</Name>
             </Expression>
-            <Expression xsi:type="Combinator">
-              <Combinator xsi:type="StringProperty">
-                <Value>device</Value>
-              </Combinator>
-            </Expression>
-            <Expression xsi:type="Combinator">
-              <Combinator xsi:type="rx:Take">
-                <rx:Count>1</rx:Count>
-              </Combinator>
-            </Expression>
-            <Expression xsi:type="rx:AsyncSubject">
-              <Name>MetadataName</Name>
-            </Expression>
             <Expression xsi:type="SubscribeSubject">
               <Name>PathPrefix</Name>
             </Expression>
             <Expression xsi:type="SubscribeSubject">
               <Name>LogName</Name>
             </Expression>
-            <Expression xsi:type="SubscribeSubject">
-              <Name>MetadataName</Name>
-            </Expression>
             <Expression xsi:type="Combinator">
               <Combinator xsi:type="rx:Zip" />
             </Expression>
             <Expression xsi:type="Format">
-              <Format>{0}\{1}\{2}.yml</Format>
-              <Selector>Item1,Item2,Item3</Selector>
+              <Format>{0}\{1}\{1}.yml</Format>
+              <Selector>Item1,Item2</Selector>
             </Expression>
             <Expression xsi:type="Combinator">
               <Combinator xsi:type="rx:Take">
@@ -158,7 +142,7 @@
             </Expression>
             <Expression xsi:type="Combinator">
               <Combinator xsi:type="io:WriteAllText">
-                <io:Path>C:\temp_data\sub-Algernon\ses-001_2026-12-15T144722+0000\HarpDevice\device.yml</io:Path>
+                <io:Path />
                 <io:Overwrite>true</io:Overwrite>
                 <io:Append>false</io:Append>
               </Combinator>
@@ -172,18 +156,15 @@
             <Edge From="5" To="6" Label="Source1" />
             <Edge From="6" To="7" Label="Source1" />
             <Edge From="7" To="8" Label="Source1" />
-            <Edge From="9" To="10" Label="Source1" />
-            <Edge From="10" To="11" Label="Source1" />
-            <Edge From="12" To="15" Label="Source1" />
-            <Edge From="13" To="15" Label="Source2" />
-            <Edge From="14" To="15" Label="Source3" />
-            <Edge From="15" To="16" Label="Source1" />
+            <Edge From="9" To="11" Label="Source1" />
+            <Edge From="10" To="11" Label="Source2" />
+            <Edge From="11" To="12" Label="Source1" />
+            <Edge From="12" To="13" Label="Source1" />
+            <Edge From="13" To="14" Label="Source1" />
+            <Edge From="15" To="18" Label="Source1" />
             <Edge From="16" To="17" Label="Source1" />
-            <Edge From="17" To="18" Label="Source1" />
-            <Edge From="19" To="22" Label="Source1" />
-            <Edge From="20" To="21" Label="Source1" />
-            <Edge From="21" To="22" Label="Source2" />
-            <Edge From="22" To="23" Label="Source1" />
+            <Edge From="17" To="18" Label="Source2" />
+            <Edge From="18" To="19" Label="Source1" />
           </Edges>
         </Workflow>
       </Expression>
