@@ -44,7 +44,7 @@ class HarpTimestampGeneratorGen3(HarpDevice):
     synchronize_clock: bool = Field(
         default=True,
         description=(
-            "Set the generator's clock to the host's UTC time on connecting. "
+            "Set the generator's clock to the host's UTC time on connecting, before the register dump. "
             "The generator is the clock source for the other boards. "
             "Turning this off leaves the rig on the generator's power-on time."
         ),

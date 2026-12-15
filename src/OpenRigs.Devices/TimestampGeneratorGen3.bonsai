@@ -21,7 +21,7 @@
         <Combinator xsi:type="p1:Device">
           <harp:OperationMode>Active</harp:OperationMode>
           <harp:OperationLed>On</harp:OperationLed>
-          <harp:DumpRegisters>true</harp:DumpRegisters>
+          <harp:DumpRegisters>false</harp:DumpRegisters>
           <harp:VisualIndicators>On</harp:VisualIndicators>
           <harp:Heartbeat>Enabled</harp:Heartbeat>
           <harp:IgnoreErrors>false</harp:IgnoreErrors>
@@ -133,7 +133,7 @@
         <Combinator xsi:type="rx:Concat" />
       </Expression>
       <Expression xsi:type="ExternalizedMapping">
-        <Property Name="Value" DisplayName="SynchronizeClock" Description="Whether to set the generator's clock to the host's UTC time on connecting. The generator is the clock source for the other boards, so turning this off leaves the rig on the generator's power-on time." />
+        <Property Name="Value" DisplayName="SynchronizeClock" Description="Whether to set the generator's clock to the host's UTC time on connecting, before the register dump. The generator is the clock source for the other boards, so turning this off leaves the rig on the generator's power-on time." />
       </Expression>
       <Expression xsi:type="Combinator">
         <Combinator xsi:type="rx:Take">
@@ -187,14 +187,44 @@
           <p2:HeartbeatTimeout>5</p2:HeartbeatTimeout>
         </Combinator>
       </Expression>
+      <Expression xsi:type="harp:CreateMessage">
+        <harp:MessageType>Write</harp:MessageType>
+        <harp:Payload xsi:type="harp:CreateOperationControlPayload">
+          <harp:OperationMode>Active</harp:OperationMode>
+          <harp:DumpRegisters>true</harp:DumpRegisters>
+          <harp:MuteReplies>false</harp:MuteReplies>
+          <harp:VisualIndicators>On</harp:VisualIndicators>
+          <harp:OperationLed>On</harp:OperationLed>
+          <harp:Heartbeat>Enabled</harp:Heartbeat>
+        </harp:Payload>
+      </Expression>
+      <Expression xsi:type="Combinator">
+        <Combinator xsi:type="rx:Take">
+          <rx:Count>1</rx:Count>
+        </Combinator>
+      </Expression>
+      <Expression xsi:type="harp:FilterRegister">
+        <harp:FilterType>Include</harp:FilterType>
+        <harp:Register xsi:type="harp:OperationControl" />
+      </Expression>
+      <Expression xsi:type="Combinator">
+        <Combinator xsi:type="harp:FilterMessageType">
+          <harp:FilterType>Include</harp:FilterType>
+          <harp:MessageType>Write</harp:MessageType>
+        </Combinator>
+      </Expression>
+      <Expression xsi:type="Combinator">
+        <Combinator xsi:type="rx:SkipUntil" />
+      </Expression>
     </Nodes>
     <Edges>
       <Edge From="0" To="1" Label="Source1" />
-      <Edge From="1" To="14" Label="Source3" />
+      <Edge From="1" To="14" Label="Source4" />
       <Edge From="2" To="3" Label="Source2" />
       <Edge From="2" To="22" Label="Source2" />
-      <Edge From="3" To="5" Label="Source1" />
       <Edge From="3" To="21" Label="Source1" />
+      <Edge From="3" To="25" Label="Source1" />
+      <Edge From="3" To="27" Label="Source1" />
       <Edge From="4" To="5" Label="Source2" />
       <Edge From="4" To="7" Label="Source1" />
       <Edge From="5" To="6" Label="Source1" />
@@ -213,6 +243,11 @@
       <Edge From="19" To="20" Label="Source1" />
       <Edge From="20" To="21" Label="Source2" />
       <Edge From="21" To="22" Label="Source1" />
+      <Edge From="23" To="24" Label="Source1" />
+      <Edge From="24" To="14" Label="Source3" />
+      <Edge From="25" To="26" Label="Source1" />
+      <Edge From="26" To="27" Label="Source2" />
+      <Edge From="27" To="5" Label="Source1" />
     </Edges>
   </Workflow>
 </WorkflowBuilder>
