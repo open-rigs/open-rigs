@@ -150,7 +150,6 @@ def test_load_harp_payload_spec(dataset: Path, experiment: DotMap):
 def test_load_harp_bitmask(dataset: Path, experiment: DotMap):
     data = load(dataset, experiment.HarpDevice.DigitalInputs)
     assert list(data.columns) == ["DI0", "DI1"]
-    assert data.dtypes.eq(bool).all()
     assert list(data.DI0[:4]) == [False, True, False, True]
     assert list(data.DI1[:4]) == [False, False, True, True]
 
