@@ -116,7 +116,7 @@
         <Name>StreamIdentity</Name>
       </Expression>
       <Expression xsi:type="rx:PublishSubject" TypeArguments="p2:NetMQMessage">
-        <rx:Name>DataMessage</rx:Name>
+        <rx:Name>OutgoingMessage</rx:Name>
       </Expression>
       <Expression xsi:type="Combinator">
         <Combinator xsi:type="rx:ObserveOn">
@@ -126,20 +126,6 @@
       <Expression xsi:type="Combinator">
         <Combinator xsi:type="zmq:Publisher">
           <zmq:ConnectionString>@tcp://0.0.0.0:5556</zmq:ConnectionString>
-          <zmq:Topic />
-        </Combinator>
-      </Expression>
-      <Expression xsi:type="rx:PublishSubject" TypeArguments="p2:NetMQMessage">
-        <rx:Name>VideoMessage</rx:Name>
-      </Expression>
-      <Expression xsi:type="Combinator">
-        <Combinator xsi:type="rx:ObserveOn">
-          <rx:Scheduler>NewThreadScheduler</rx:Scheduler>
-        </Combinator>
-      </Expression>
-      <Expression xsi:type="Combinator">
-        <Combinator xsi:type="zmq:Publisher">
-          <zmq:ConnectionString>@tcp://0.0.0.0:5558</zmq:ConnectionString>
           <zmq:Topic />
         </Combinator>
       </Expression>

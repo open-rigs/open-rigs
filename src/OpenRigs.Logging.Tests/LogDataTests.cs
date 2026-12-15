@@ -11,7 +11,7 @@ namespace OpenRigs.Logging.Tests
     [TestClass]
     public class LogDataTests : LoggingTestBase
     {
-        static readonly string[] ExpectedHeader = { "Seconds", "Value.X", "Value.Y", "Value.Z" };
+        static readonly string[] ExpectedHeader = { "Seconds", "X", "Y", "Z" };
 
         // The test workflow emits one sample every 10 ms with timestamps 0.01 s apart. A 28 ms chunk
         // spreads a few samples over each chunk, and keeps every chunk boundary at least 2 ms away
