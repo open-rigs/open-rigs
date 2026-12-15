@@ -73,7 +73,7 @@
             </Expression>
             <Expression xsi:type="IncludeWorkflow" Path="OpenRigs.Logging:FormatFileName.bonsai">
               <Name>Data</Name>
-              <Extension>csv</Extension>
+              <Extension>avi</Extension>
             </Expression>
             <Expression xsi:type="PropertyMapping">
               <PropertyMappings>

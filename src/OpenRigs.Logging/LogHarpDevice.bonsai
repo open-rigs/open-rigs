@@ -24,7 +24,7 @@
         <Property Name="LogName" />
       </Expression>
       <Expression xsi:type="IncludeWorkflow" Path="OpenRigs.Logging:LogHarp.bonsai">
-        <ChunkSize>0.016</ChunkSize>
+        <ChunkSize>1</ChunkSize>
         <ClosingDuration xsi:nil="true" />
         <LogName>HarpDevice</LogName>
       </Expression>
@@ -54,7 +54,7 @@
       </Expression>
       <Expression xsi:type="IncludeWorkflow" Path="OpenRigs.Logging:LogHarpDemux.bonsai">
         <LogName>HarpDevice</LogName>
-        <ChunkSize>0.016</ChunkSize>
+        <ChunkSize>1</ChunkSize>
         <ClosingDuration xsi:nil="true" />
       </Expression>
       <Expression xsi:type="Combinator">
