@@ -22,7 +22,7 @@
         <SubjectId>DataMouse</SubjectId>
         <SessionId>001</SessionId>
         <Path>C:\temp_data</Path>
-        <AddSessionDateTime>true</AddSessionDateTime>
+        <AddSessionDateTime>false</AddSessionDateTime>
       </Expression>
       <Expression xsi:type="Combinator">
         <Combinator xsi:type="p1:BehaviorDeviceSimulator">
@@ -691,8 +691,8 @@ groupMasks:
       </Expression>
       <Expression xsi:type="Combinator">
         <Combinator xsi:type="cv:CreatePoint3d">
-          <cv:X>332</cv:X>
-          <cv:Y>90</cv:Y>
+          <cv:X>336</cv:X>
+          <cv:Y>81</cv:Y>
           <cv:Z>0</cv:Z>
         </Combinator>
       </Expression>
