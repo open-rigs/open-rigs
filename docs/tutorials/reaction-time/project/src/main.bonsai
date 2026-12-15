@@ -311,8 +311,6 @@
             <Expression xsi:type="IncludeWorkflow" Path="OpenRigs.Devices:Hobgoblin.bonsai">
               <CommandsSubjectName>HobgoblinCommands</CommandsSubjectName>
               <PortName>COM7</PortName>
-              <DumpRegisters>true</DumpRegisters>
-              <Heartbeat>Disabled</Heartbeat>
               <EventsSubjectName>HobgoblinEvents</EventsSubjectName>
             </Expression>
             <Expression xsi:type="SubscribeSubject">

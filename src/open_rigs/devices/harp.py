@@ -41,6 +41,14 @@ class HarpTimestampGeneratorGen3(HarpDevice):
     """Harp Timestamp Generator Gen3 (who_am_i=1158). Provides hardware clock synchronisation."""
 
     who_am_i: ClassVar[int] = 1158
+    synchronize_clock: bool = Field(
+        default=True,
+        description=(
+            "Set the generator's clock to the host's UTC time on connecting. "
+            "The generator is the clock source for the other boards. "
+            "Turning this off leaves the rig on the generator's power-on time."
+        ),
+    )
     timer_frequency: TimerFrequency = Field(
         default=TimerFrequency.Timer1000Hz,
         description="Frequency of the timer output signal.",
