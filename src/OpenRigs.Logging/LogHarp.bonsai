@@ -17,7 +17,7 @@
       </Expression>
       <Expression xsi:type="Combinator">
         <Combinator xsi:type="p1:GroupByTime">
-          <p1:ChunkSize>1</p1:ChunkSize>
+          <p1:ChunkSize>0.016</p1:ChunkSize>
         </Combinator>
       </Expression>
       <Expression xsi:type="ExternalizedMapping">
@@ -62,6 +62,7 @@
             </Expression>
             <Expression xsi:type="Combinator">
               <Combinator xsi:type="dsp:MatrixWriter">
+                <dsp:Path>C:\temp_data\sub-Algernon\ses-001_2026-12-15T144708+0000\HarpDevice\HarpDevice_2026-12-15T144708+0000_0.bin</dsp:Path>
                 <dsp:Suffix>None</dsp:Suffix>
                 <dsp:Overwrite>false</dsp:Overwrite>
                 <dsp:Layout>ColumnMajor</dsp:Layout>

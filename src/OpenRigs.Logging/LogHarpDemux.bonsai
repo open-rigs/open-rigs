@@ -70,7 +70,7 @@
             </Expression>
             <Expression xsi:type="Combinator">
               <Combinator xsi:type="p1:GroupByTime">
-                <p1:ChunkSize>1</p1:ChunkSize>
+                <p1:ChunkSize>0.016</p1:ChunkSize>
               </Combinator>
             </Expression>
             <Expression xsi:type="rx:CreateObservable">
@@ -107,7 +107,7 @@
                     </PropertyMappings>
                   </Expression>
                   <Expression xsi:type="IncludeWorkflow" Path="OpenRigs.Logging:FormatFileName.bonsai">
-                    <Name>HarpDevice_64</Name>
+                    <Name>HarpDevice_78</Name>
                     <Extension>bin</Extension>
                   </Expression>
                   <Expression xsi:type="PropertyMapping">
@@ -117,7 +117,7 @@
                   </Expression>
                   <Expression xsi:type="Combinator">
                     <Combinator xsi:type="dsp:MatrixWriter">
-                      <dsp:Path />
+                      <dsp:Path>C:\temp_data\sub-Algernon\ses-001_2026-12-15T144722+0000\HarpDevice\HarpDevice_78_2026-12-15T144722+0000_1.bin</dsp:Path>
                       <dsp:Suffix>None</dsp:Suffix>
                       <dsp:Overwrite>false</dsp:Overwrite>
                       <dsp:Layout>ColumnMajor</dsp:Layout>

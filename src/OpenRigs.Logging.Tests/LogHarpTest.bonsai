@@ -78,11 +78,13 @@
       <Expression xsi:type="ExternalizedMapping">
         <Property Name="LogName" DisplayName="LogName" />
         <Property Name="ChunkSize" />
+        <Property Name="DeviceMetadata" />
       </Expression>
       <Expression xsi:type="IncludeWorkflow" Path="OpenRigs.Logging:LogHarpDevice.bonsai">
-        <LogName>HarpDevice</LogName>
         <ChunkSize>0.016</ChunkSize>
         <ClosingDuration xsi:nil="true" />
+        <LogName>HarpDevice</LogName>
+        <DeviceMetadata />
       </Expression>
       <Expression xsi:type="ExternalizedMapping">
         <Property Name="Count" />
