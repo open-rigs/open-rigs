@@ -22,7 +22,7 @@
         <SubjectId>DataMouse</SubjectId>
         <SessionId>001</SessionId>
         <Path>C:\temp_data</Path>
-        <AddSessionDateTime>false</AddSessionDateTime>
+        <AddSessionDateTime>true</AddSessionDateTime>
       </Expression>
       <Expression xsi:type="Combinator">
         <Combinator xsi:type="p1:BehaviorDeviceSimulator">
@@ -691,8 +691,8 @@ groupMasks:
       </Expression>
       <Expression xsi:type="Combinator">
         <Combinator xsi:type="cv:CreatePoint3d">
-          <cv:X>336</cv:X>
-          <cv:Y>81</cv:Y>
+          <cv:X>329</cv:X>
+          <cv:Y>94</cv:Y>
           <cv:Z>0</cv:Z>
         </Combinator>
       </Expression>
@@ -703,7 +703,7 @@ groupMasks:
         <Name>BehaviorEvents</Name>
       </Expression>
       <Expression xsi:type="IncludeWorkflow" Path="OpenRigs.Logging:LogData.bonsai">
-        <ChunkSize>0.01</ChunkSize>
+        <ChunkSize>0.001</ChunkSize>
         <ClosingDuration xsi:nil="true" />
         <LogName>MousePosition</LogName>
         <Selector>Seconds, Value.X, Value.Y, Value.Z</Selector>
