@@ -2,7 +2,6 @@
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
-using System.Text.RegularExpressions;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using OpenCV.Net;
 using Capture = OpenCV.Net.Capture;
@@ -87,12 +86,14 @@ namespace OpenRigs.Logging.Tests
             }
         }
 
-        [TestMethod]
-        public void LogRawVideo_FileCapture_WritesExpectedDirectoryStructure()
+        [DataTestMethod]
+        [DataRow(true, DisplayName = "Session date time appended to session folder")]
+        [DataRow(false, DisplayName = "Session folder named by session ID only")]
+        public void LogRawVideo_FileCapture_WritesExpectedDirectoryStructure(bool addSessionDateTime)
         {
             const string LogName = "TestVideo";
             GenerateSourceVideo(frameCount: 5, width: 160, height: 120);
-            var result = RunWorkflow(LogName);
+            var result = RunWorkflow(LogName, addSessionDateTime);
             var logFiles = GetLogFiles(result);
 
             // The video and its metadata describe the same frames, so they are expected to be
@@ -102,7 +103,8 @@ namespace OpenRigs.Logging.Tests
                 Path.ChangeExtension(logFiles.Metadata, null),
                 $"Expected the video and metadata logs to share a folder and base name.{result.Describe()}");
 
-            var segments = AssertSessionFolders(logFiles.Video, result);
+            var segments = AssertSessionFolders(
+                logFiles.Video, result, addSessionDateTime, out var folderSessionDateTime);
             Assert.AreEqual(
                 2,
                 segments.Length,
@@ -114,11 +116,31 @@ namespace OpenRigs.Logging.Tests
                 segments[0],
                 $"Expected the log subfolder to be named after LogName.{result.Describe()}");
 
-            StringAssert.Matches(
-                segments[1],
-                new Regex($@"^{Regex.Escape(LogName)}_.+\.avi$"),
-                $"Expected the video file to sit inside the '{LogName}' folder and be prefixed with " +
-                $"it.{result.Describe()}");
+            // Both files are chunked at the default size, and a short run fits in the first chunk.
+            var videoName = AssertLogFileName(logFiles.Video, LogName, "avi", chunked: true, result);
+            var metadataName = AssertLogFileName(logFiles.Metadata, LogName, "csv", chunked: true, result);
+            Assert.AreEqual(
+                0,
+                videoName.ChunkId,
+                $"Expected a single chunk with index 0.{result.Describe()}");
+            Assert.AreEqual(
+                videoName.ChunkId,
+                metadataName.ChunkId,
+                $"Expected the video and metadata logs to carry the same chunk index.{result.Describe()}");
+
+            Assert.AreEqual(
+                videoName.SessionDateTimeText,
+                metadataName.SessionDateTimeText,
+                $"Expected the video and metadata logs to carry the same session date time.{result.Describe()}");
+
+            if (addSessionDateTime)
+            {
+                Assert.AreEqual(
+                    folderSessionDateTime,
+                    videoName.SessionDateTimeText,
+                    $"Expected the session folder and the file name to carry the same session date time." +
+                    result.Describe());
+            }
         }
 
         /// <summary>
@@ -196,14 +218,23 @@ namespace OpenRigs.Logging.Tests
             }
         }
 
-        BonsaiWorkflowResult RunWorkflow(string logName)
+        BonsaiWorkflowResult RunWorkflow(string logName, bool? addSessionDateTime = null)
         {
-            return RunWorkflow(new Dictionary<string, string>
+            var properties = new Dictionary<string, string>
             {
                 { "FileName", SourceVideo },
                 { "PlaybackRate", SourceFrameRate.ToString(CultureInfo.InvariantCulture) },
                 { "LogName", logName }
-            });
+            };
+
+            // Passed explicitly when it matters, so the test does not depend on the default saved
+            // in the test workflow.
+            if (addSessionDateTime.HasValue)
+            {
+                properties.Add("AddSessionDateTime", addSessionDateTime.Value ? "true" : "false");
+            }
+
+            return RunWorkflow(properties);
         }
 
         (string Video, string Metadata) GetLogFiles(BonsaiWorkflowResult result)

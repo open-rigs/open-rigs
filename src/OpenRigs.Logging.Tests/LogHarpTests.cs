@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
-using System.Text.RegularExpressions;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using OpenRigs.Tests;
 
@@ -14,11 +13,13 @@ namespace OpenRigs.Logging.Tests
     {
         protected override string WorkflowFileName => "LogHarpTest.bonsai";
 
-        [TestMethod]
-        public void LogHarpDevice_SimulatedBehavior_WritesExpectedDirectoryStructure()
+        [DataTestMethod]
+        [DataRow(true, DisplayName = "Session date time appended to session folder")]
+        [DataRow(false, DisplayName = "Session folder named by session ID only")]
+        public void LogHarpDevice_SimulatedBehavior_WritesExpectedDirectoryStructure(bool addSessionDateTime)
         {
             const string LogName = "SimulatedBehavior";
-            var result = RunWorkflow(LogName, count: 3);
+            var result = RunWorkflow(LogName, count: 3, addSessionDateTime);
             var logFiles = FindLogFiles("*.bin", result);
 
             // Every register of the device shares a single folder named after the device.
@@ -32,7 +33,8 @@ namespace OpenRigs.Logging.Tests
                 $"Expected every register log to share one device folder, but found " +
                 $"{deviceFolders.Length}: {string.Join(", ", deviceFolders)}.{result.Describe()}");
 
-            var segments = AssertSessionFolders(deviceFolders[0], result);
+            var segments = AssertSessionFolders(
+                deviceFolders[0], result, addSessionDateTime, out var folderSessionDateTime);
             Assert.AreEqual(
                 1,
                 segments.Length,
@@ -54,10 +56,63 @@ namespace OpenRigs.Logging.Tests
                     $"simulated device.{result.Describe()}");
             }
 
-            var addresses = logFiles.Select(logFile => GetRegisterAddress(logFile, LogName, result)).ToArray();
+            var fileNames = logFiles.Select(logFile => AssertRegisterLogFileName(logFile, LogName, result)).ToArray();
             CollectionAssert.AllItemsAreUnique(
-                addresses,
+                fileNames.Select(fileName => fileName.Channel.Value).ToArray(),
                 $"Expected one log file per register address.{result.Describe()}");
+
+            Assert.AreEqual(
+                1,
+                fileNames.Select(fileName => fileName.SessionDateTimeText).Distinct().Count(),
+                $"Expected every register log to carry the same session date time.{result.Describe()}");
+
+            if (addSessionDateTime)
+            {
+                Assert.AreEqual(
+                    folderSessionDateTime,
+                    fileNames[0].SessionDateTimeText,
+                    $"Expected the session folder and the file names to carry the same session date time." +
+                    result.Describe());
+            }
+        }
+
+        [TestMethod]
+        public void LogHarpDevice_DeviceMetadata_WritesDeviceNamedYmlAlongsideRegisterLogs()
+        {
+            const string LogName = "SimulatedBehavior";
+
+            // Multi-line YAML, so the check also covers line breaks surviving the round trip from the
+            // DeviceMetadata property to the file.
+            const string DeviceMetadata =
+                "device: Behavior\n" +
+                "whoAmI: 1216\n" +
+                "registers:\n" +
+                "  DigitalInputState: 32\n";
+
+            var result = RunWorkflow(LogName, count: 3, deviceMetadata: DeviceMetadata);
+            var logFiles = FindLogFiles("*.bin", result);
+            var deviceFolder = Path.GetDirectoryName(logFiles[0]);
+
+            // Multi-channel devices describe their channels in <Device>/<Device>.yml (spec section 5).
+            var metadataFileName = LogName + ".yml";
+            var metadataFile = Path.Combine(deviceFolder, metadataFileName);
+            Assert.IsTrue(
+                File.Exists(metadataFile),
+                $"Expected LogHarpDevice to write '{metadataFileName}' in the device folder " +
+                $"'{deviceFolder}', next to the register logs.{result.Describe()}");
+
+            var metadataFiles = Directory.GetFiles(LogRoot, "*.yml", SearchOption.AllDirectories);
+            Assert.AreEqual(
+                1,
+                metadataFiles.Length,
+                $"Expected exactly one metadata file under '{LogRoot}', but found " +
+                $"{string.Join(", ", metadataFiles)}.{result.Describe()}");
+
+            Assert.AreEqual(
+                DeviceMetadata,
+                File.ReadAllText(metadataFile),
+                $"Expected '{metadataFileName}' to contain exactly the text of the DeviceMetadata property." +
+                result.Describe());
         }
 
         [DataTestMethod]
@@ -89,27 +144,43 @@ namespace OpenRigs.Logging.Tests
                 $"Found {logFiles.Length} logs: {breakdown}.{result.Describe()}");
         }
 
-        int GetRegisterAddress(string logFile, string logName, BonsaiWorkflowResult result)
+        static LogFileName AssertRegisterLogFileName(string logFile, string logName, BonsaiWorkflowResult result)
         {
-            // Log files are named <LogName>_<address>_<timestamp>, where the timestamp is appended
-            // by the writer rather than being part of the register name.
-            var fileName = Path.GetFileName(logFile);
-            var match = Regex.Match(fileName, $@"^{Regex.Escape(logName)}_(\d+)_");
-            Assert.IsTrue(
-                match.Success,
-                $"Expected the log file name '{fileName}' to match {logName}_<address>_<timestamp>." +
-                result.Describe());
-            return int.Parse(match.Groups[1].Value, CultureInfo.InvariantCulture);
+            // Harp devices are multi-channel: each register is logged to
+            // <LogName>_<address>_<SessionDateTime>_<ChunkID>.bin, chunked at the default size.
+            return AssertLogFileName(logFile, logName, "bin", chunked: true, result, hasChannel: true);
         }
 
-        BonsaiWorkflowResult RunWorkflow(string logName, int count)
+        static int GetRegisterAddress(string logFile, string logName, BonsaiWorkflowResult result)
         {
-            return RunWorkflow(new Dictionary<string, string>
+            return AssertRegisterLogFileName(logFile, logName, result).Channel.Value;
+        }
+
+        BonsaiWorkflowResult RunWorkflow(
+            string logName,
+            int count,
+            bool? addSessionDateTime = null,
+            string deviceMetadata = null)
+        {
+            var properties = new Dictionary<string, string>
             {
-                // The workflow should externalize LogHarpDevice's LogName under this display name.
-                { "HarpLogName", logName },
+                { "LogName", logName },
                 { "Count", count.ToString(CultureInfo.InvariantCulture) }
-            });
+            };
+
+            // Passed explicitly when it matters, so the test does not depend on the default saved
+            // in the test workflow.
+            if (addSessionDateTime.HasValue)
+            {
+                properties.Add("AddSessionDateTime", addSessionDateTime.Value ? "true" : "false");
+            }
+
+            if (deviceMetadata != null)
+            {
+                properties.Add("DeviceMetadata", deviceMetadata);
+            }
+
+            return RunWorkflow(properties);
         }
     }
 }

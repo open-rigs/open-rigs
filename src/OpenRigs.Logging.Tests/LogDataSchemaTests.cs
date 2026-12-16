@@ -1,7 +1,6 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Text.RegularExpressions;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
@@ -53,14 +52,16 @@ namespace OpenRigs.Logging.Tests
                 $"but found '{logged.ToString(Formatting.None)}'.{result.Describe()}");
         }
 
-        [TestMethod]
-        public void LogDataSchema_MinimalJson_WritesExpectedDirectoryStructure()
+        [DataTestMethod]
+        [DataRow(true, DisplayName = "Session date time appended to session folder")]
+        [DataRow(false, DisplayName = "Session folder named by session ID only")]
+        public void LogDataSchema_MinimalJson_WritesExpectedDirectoryStructure(bool addSessionDateTime)
         {
             const string LogName = "Schema";
-            var result = RunWorkflow(LogName, MinimalJson);
+            var result = RunWorkflow(LogName, MinimalJson, addSessionDateTime);
             var logFile = GetSingleLogFile("*.json", result);
 
-            var segments = AssertSessionFolders(logFile, result);
+            var segments = AssertSessionFolders(logFile, result, addSessionDateTime, out var folderSessionDateTime);
             Assert.AreEqual(
                 2,
                 segments.Length,
@@ -72,20 +73,34 @@ namespace OpenRigs.Logging.Tests
                 segments[0],
                 $"Expected the log subfolder to be named after Name.{result.Describe()}");
 
-            StringAssert.Matches(
-                segments[1],
-                new Regex($@"^{Regex.Escape(LogName)}_.+\.json$"),
-                $"Expected the JSON file to sit inside the '{LogName}' folder and be prefixed with " +
-                $"it.{result.Describe()}");
+            // Settings are written once per session, so the file name never carries a chunk index.
+            var fileName = AssertLogFileName(logFile, LogName, "json", chunked: false, result);
+            if (addSessionDateTime)
+            {
+                Assert.AreEqual(
+                    folderSessionDateTime,
+                    fileName.SessionDateTimeText,
+                    $"Expected the session folder and the file name to carry the same session date time." +
+                    result.Describe());
+            }
         }
 
-        BonsaiWorkflowResult RunWorkflow(string logName, string json)
+        BonsaiWorkflowResult RunWorkflow(string logName, string json, bool? addSessionDateTime = null)
         {
-            return RunWorkflow(new Dictionary<string, string>
+            var properties = new Dictionary<string, string>
             {
-                { "Name", logName },
+                { "LogName", logName },
                 { "Json", json }
-            });
+            };
+
+            // Passed explicitly when it matters, so the test does not depend on the default saved
+            // in the test workflow.
+            if (addSessionDateTime.HasValue)
+            {
+                properties.Add("AddSessionDateTime", addSessionDateTime.Value ? "true" : "false");
+            }
+
+            return RunWorkflow(properties);
         }
     }
 }
